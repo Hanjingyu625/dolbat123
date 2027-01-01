@@ -13,6 +13,8 @@ setup(
         ('share/' + package_name + '/launch', glob('launch/*.launch.py')),
         ('share/' + package_name + '/config', glob('config/*.yaml')),
     ],
+    package_data={package_name: ['station.html']},
+    entry_points={'console_scripts': ['station = dolbat_bringup.station:main']},
     install_requires=['setuptools'],
     zip_safe=True,
     maintainer='Dolbat',

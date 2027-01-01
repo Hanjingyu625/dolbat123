@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dolbat V · 조종석</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101519;color:#eff4f5;font:15px system-ui,sans-serif;
+ display:flex;flex-direction:column;height:100dvh;padding:0 18px}
+header,footer,figcaption{display:flex;align-items:center;gap:18px}
+header{min-height:64px}strong{letter-spacing:2px}em{color:#81dec4;font-style:normal}
+#mode{background:#27323a;border-radius:5px;padding:6px 12px}
+#pad{margin-left:auto;color:#becad0}
+button{border:1px solid #77cfb6;padding:9px 14px;color:#a2f5de;background:none;
+ border-radius:6px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#99e7cf;color:#102e28}
+main{display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,1fr);
+ flex:1;min-height:0;gap:10px}
+figure{position:relative;min-width:0;min-height:0;margin:0;border:1px solid #334047;
+ border-radius:7px;overflow:hidden;background:#060b0f;cursor:zoom-in}
+canvas{display:block;width:100%;height:100%;object-fit:contain}
+figcaption{position:absolute;inset:10px auto auto 10px;border-radius:4px;padding:6px 10px;
+ background:#11191ee6;font:600 14px monospace}
+small{color:#8ce8bb}figure.idle canvas,figure.idle small{visibility:hidden}
+figure.idle:after{content:"영상 대기 중";color:#8998a2;position:absolute;top:50%;left:50%;
+ transform:translate(-50%,-50%)}
+figure.big{grid-area:1/1/3/3;z-index:1;cursor:zoom-out}
+footer{min-height:40px;color:#b5c0c9;font-size:13px;justify-content:space-between}
+@media(max-width:680px){header,footer{flex-wrap:wrap;gap:5px;padding:6px 0}body{padding:0 6px}}
+</style>
+<header><strong>DOLBAT <em>V</em></strong><span id="mode">연결 대기</span>
+<span id="pad">입력 꺼짐</span><button aria-pressed="false">패드 연결</button></header>
+<main></main>
+<footer><span>L1 주행　R1 팔　SHARE 수동　OPTIONS 자율</span>
+<span>화면 클릭으로 확대 · 모의 구동</span></footer>
+<script>
+const $ = s => document.querySelector(s);
+const feeds = [];
+const pause = ms => new Promise(resolve => setTimeout(resolve, ms));
+const get = path => fetch(path, {cache:'no-store',signal:AbortSignal.timeout(450)});
+for (const [name,label] of Object.entries({d455:'D455',d435i:'D435i',left:'좌측',right:'우측'})) {
+  const tile = document.createElement('figure');
+  tile.className = 'idle';
+  tile.innerHTML = '<canvas></canvas><figcaption>'+label+'<small>LIVE</small></figcaption>';
+  $('main').append(tile);
+  const canvas = tile.querySelector('canvas');
+  const feed = {tile,time:-Infinity,token:''};
+  feeds.push(feed);
+  tile.onclick = () => tile.classList.toggle('big');
+  async function refresh(){
+    while (true) {
+      const started = performance.now();
+      try {
+        const response = await get('/frame/'+name);
+        if (response.status === 200) {
+          const token = response.headers.get('X-Frame');
+          const blob = await response.blob();
+          if (token && token !== feed.token) {
+            const image = await createImageBitmap(blob);
+            if (canvas.width !== image.width || canvas.height !== image.height){
+              canvas.width = image.width;
+              canvas.height = image.height;
+            }
+            canvas.getContext('2d').drawImage(image,0,0);
+            image.close();
+            feed.token = token;
+            feed.time = started;
+            tile.classList.remove('idle');
+          }
+        }
+      } catch {}
+      await pause(Math.max(5, 60 - (performance.now()-started)));
+    }
+  }
+  refresh();
+}
+let enabled = false, busy = false;
+function enable(value) {
+  enabled = value;
+  $('button').setAttribute('aria-pressed',value);
+  $('button').textContent = value ? '패드 해제' : '패드 연결';
+  if (!value) $('#pad').textContent = '입력 꺼짐';
+}
+$('button').onclick = () => enable(!enabled);
+window.addEventListener('blur', () => enable(false));
+window.addEventListener('gamepaddisconnected', () => enable(false));
+setInterval(async () => {
+  for (const f of feeds) if (performance.now()-f.time > 500) f.tile.classList.add('idle');
+  if (!enabled || busy || document.hidden || !document.hasFocus()) return;
+  const pad = Array.from(navigator.getGamepads?.() || []).find(p => p?.mapping === 'standard');
+  const visible = $('figure.big') ? feeds.filter(f => f.tile.matches('.big')) : feeds;
+  const latest = visible.reduce((a,b) => a.time > b.time ? a : b);
+  if (!pad) { $('#pad').textContent='패드 버튼을 눌러 주세요'; return; }
+  if (latest.tile.matches('.idle') && !pad.buttons[8]?.pressed) { $('#pad').textContent='영상 없음 · 입력 차단'; return; }
+  busy = true;
+  try {
+    const response = await fetch('/joy', {method:'POST',signal:AbortSignal.timeout(180),
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        frame:latest.token, axes:pad.axes.slice(0,4),
+        buttons:pad.buttons.slice(0,16).map(b=>b.pressed)})});
+    if (enabled) $('#pad').textContent = response.ok ? '입력 전송 중' : '입력 차단';
+  } catch { if (enabled) $('#pad').textContent = '전송 끊김'; }
+  finally { busy = false; }
+}, 40);
+async function mode(){
+  while (true) {
+    let value;
+    try { value = await (await get('/mode')).text(); } catch {}
+    $('#mode').textContent = {manual:'수동',auto:'자율'}[value] || '연결 대기';
+    await pause(250);
+  }
+}
+mode();
+</script>
+</html>

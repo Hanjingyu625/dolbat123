@@ -1,0 +1,9 @@
+port: 8080
+fps: 15
+max_width: 800
+jpeg_quality: 75
+# ROS sensor_msgs/Image topics on JECS. Keep depth data local.
+d455: /cameras/d455/color/image_raw
+d435i: /cameras/d435i/color/image_raw
+left: /cameras/left/image_raw
+right: /cameras/right/image_raw
