@@ -54,7 +54,9 @@ ros2 service call /control/set_auto std_srvs/srv/SetBool "{data: false}"
 ros2 topic echo /control/mode
 ```
 
-자율주행 알고리즘은 추후 연결한다. 자율 노드는 `/auto/cmd_vel`로 `geometry_msgs/msg/TwistStamped`를 주기적으로 발행한다. JECS 현재 시각, `base_link` 기준 전진 속도 `linear.x`(m/s), 회전 속도 `angular.z`(rad/s)를 사용한다. `/cmd_vel`은 제어 노드 전용 출력이다. 자율 명령이 없거나 시간 제한을 넘기면 정지하고 수동 명령으로 자동 대체하지 않는다. 자율 모드에서는 팔 조작을 막는다.
+[자율주행 개발 가이드](src/dolbat_autonomy/README.md)에 카메라 없이 실행할 수 있는 데모와 구간별 개발 방법을 정리했다. `robot.launch.py`에 `autonomy:=true`를 붙이면 미션 관리자가 함께 시작된다. 기본 미션은 `idle`이다. 다섯 대회 미션은 아직 정지 상태이며 모의 영상으로 주행하는 예제는 `mission:=demo`다.
+
+자율 노드는 `/auto/cmd_vel`로 `geometry_msgs/msg/TwistStamped`를 주기적으로 발행한다. JECS 현재 시각, `base_link` 기준 전진 속도 `linear.x`(m/s), 회전 속도 `angular.z`(rad/s)를 사용한다. `/cmd_vel`은 제어 노드 전용 출력이다. 자율 명령이 없거나 시간 제한을 넘기면 정지하고 수동 명령으로 자동 대체하지 않는다. 자율 모드에서는 팔 조작을 막는다.
 
 ## 로컬 빌드와 패드 시험
 
@@ -104,6 +106,7 @@ colcon test-result --verbose
 | 패키지 | 역할 |
 | --- | --- |
 | [dolbat_interfaces](src/dolbat_interfaces/msg) | 좌우 선속도와 관절 속도 메시지 |
+| [dolbat_autonomy](src/dolbat_autonomy) | 인식, 주행 계산, 구간별 미션, 합성 카메라 데모 |
 | [dolbat_control](src/dolbat_control/dolbat_control) | 게임패드 매핑, 모드 전환, 차동 구동 계산 |
 | [dolbat_hardware](src/dolbat_hardware/dolbat_hardware) | 모의 구동기와 Classical CAN 수신 도구 |
 | [dolbat_bringup](src/dolbat_bringup) | 실행 파일, 장치 설정, 통합 테스트 |

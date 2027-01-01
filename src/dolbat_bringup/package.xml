@@ -11,6 +11,7 @@
   <exec_depend>ros2launch</exec_depend>
   <exec_depend>python3-yaml</exec_depend>
   <exec_depend>joy</exec_depend>
+  <exec_depend>dolbat_autonomy</exec_depend>
   <exec_depend>dolbat_control</exec_depend>
   <exec_depend>dolbat_hardware</exec_depend>
   <test_depend>python3-pytest</test_depend>
@@ -19,6 +20,7 @@
   <exec_depend>python3-opencv</exec_depend>
   <exec_depend>std_msgs</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
+  <test_depend>rcl_interfaces</test_depend>
   <test_depend>std_srvs</test_depend>
   <test_depend>geometry_msgs</test_depend>
   <test_depend>dolbat_interfaces</test_depend>

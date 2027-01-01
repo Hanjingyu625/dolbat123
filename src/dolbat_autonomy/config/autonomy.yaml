@@ -1,0 +1,15 @@
+mission_manager:
+  ros__parameters:
+    rate_hz: 20.0
+    mode_timeout_s: 0.6
+    frame_timeout_s: 0.25
+    max_skew_s: 0.10
+    max_linear_mps: 0.20
+    max_angular_rps: 0.60
+    topics:
+      d455: /cameras/d455/color/image_raw
+      d455_depth: /cameras/d455/depth/image_rect_raw
+      d435i: /cameras/d435i/color/image_raw
+      d435i_depth: /cameras/d435i/depth/image_rect_raw
+      left: /cameras/left/image_raw
+      right: /cameras/right/image_raw
