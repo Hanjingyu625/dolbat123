@@ -1,0 +1,20 @@
+# Copy to local/cameras.yaml. Empty identifiers disable individual devices.
+# Quote serial numbers so that leading zeroes are preserved.
+d455:
+  serial: ""
+  imu: false
+d435i:
+  serial: ""
+  imu: true
+left:
+  device: ""  # /dev/v4l/by-path/...-video-index0
+  width: 640
+  height: 480
+  fps: 30.0
+  pixel_format: mjpeg2rgb
+right:
+  device: ""
+  width: 640
+  height: 480
+  fps: 30.0
+  pixel_format: mjpeg2rgb

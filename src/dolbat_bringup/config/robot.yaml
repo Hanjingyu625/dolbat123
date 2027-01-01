@@ -1,0 +1,21 @@
+# Mock dimensions and speeds. Measure the effective track center distance before use.
+timeout_s: 0.25
+arm_joints: [joint_1, joint_2, joint_3, joint_4]  # virtual rotary joints only
+tracks:
+  track_separation_m: 0.50
+  max_track_mps: 0.50
+ds4:
+  linear_mps: 0.40
+  angular_rps: 1.0
+  arm_rps: 0.30
+  forward: 1       # left Y
+  turn: 2          # right X
+  drive: 9         # L1
+  arm: 10          # R1
+  previous: 13     # D-pad left
+  next_joint: 14   # D-pad right
+controller:
+  device_id: 0
+  deadzone: 0.10
+  autorepeat_rate: 30.0
+  sticky_buttons: false

@@ -1,0 +1,23 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>dolbat_bringup</name>
+  <version>0.1.0</version>
+  <description>Robot launch files and camera configuration.</description>
+  <maintainer email="maintainers@example.com">Dolbat</maintainer>
+  <license>Proprietary</license>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ros2launch</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>joy</exec_depend>
+  <exec_depend>dolbat_control</exec_depend>
+  <exec_depend>dolbat_hardware</exec_depend>
+  <test_depend>python3-pytest</test_depend>
+  <test_depend>rclpy</test_depend>
+  <test_depend>sensor_msgs</test_depend>
+  <test_depend>dolbat_interfaces</test_depend>
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>
